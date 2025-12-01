@@ -16,8 +16,6 @@ use App\Http\Controllers\AuthController;
  * unprotected routes for user registration and login
  */
 
-
-
 Route::middleware('auth:sanctum')->group(function () {
     /**
      * ============2================
@@ -39,6 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
      * ============6================
      * cassette API routes
      */
+    Route ::apiResource('cassettes', CassetteController::class);
 
     /**
      * ============7================
