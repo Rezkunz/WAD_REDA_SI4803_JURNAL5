@@ -17,9 +17,10 @@ class CassetteController extends Controller
     {
         // ambil semua data cassette
         // $cassettes = ....
-
+     $cassettes = Cassette::all();
         // return koleksi cassette
         // return ....
+    return CassetteResource::collection($cassettes);
     }
 
     /**
@@ -30,21 +31,26 @@ class CassetteController extends Controller
     {
         // Request body berisi title, artist dan year
         $validator = Validator::make($request->all(), [
-            
+            'title' => 'required|string|max:255',
+            'artist' => 'required|string|max:255',
+            'year' => 'required|interger|min:1900|max:' . date('Y')
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                // 'success' => false,
-                // 'errors' => ....
+            return response()->json([$validator->errors(),
+                'success' => false,
+                'errors' => $validator->errors()
             ], 422);
         }
 
         // Buat data cassette
-        // $cassette = ....
+        $cassette = Cassette::create($validator->validated());
 
         // return cassette yang dibuat sebagai resource
-        // return ....
+        return (new CassetteResource($cassette))
+        -> additional(['messege' => 'Cassette created successfully'])
+        ->response()
+        ->setStatusCode(201);
 
     }
 
@@ -56,16 +62,16 @@ class CassetteController extends Controller
     {
         // Cari data cassette berdasarkan ID
         // $cassette = ....
-
+        $cassette = Cassette::find($id);
         if (!$cassette) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'Cassetten not found'
             ], 404);
         }
 
         // return cassette sebagai resource
-        // return ....
+        return new CassetteResource($cassette);
     }
 
     /**
@@ -77,31 +83,37 @@ class CassetteController extends Controller
         // Request body berisi title, artist dan year
         $validator = Validator::make($request->all(), [
             
+            'title' => 'sometimes|required|string|max:255',
+            'artist' => 'sometimes|required|string|max:255',
+            'year' => 'sometimes|required|integer|min:1900|max:' . date('Y')
         ]);
 
         // Cari data cassette berdasarkan ID
-        // $cassette = ....
-
+        $cassette = Cassette::find($id);
+        
         if (!$cassette) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'Cassette not found'
             ], 404);
         }
 
 
         if ($validator->fails()) {
             return response()->json([
-                // 'success' => false,
-                // 'errors' => ....
+                'success' => false,
+                'errors' => $validator->errors()
             ], 422);
         }
 
         // Update data cassette
-        // $cassette->....
+        $cassette->update($request->all());
 
         // return cassette yang diupdate sebagai resource
-        // return ....
+        return (new CassetteResource($cassette))
+        -> additional(['messege' => 'Cassette updated succeccfully'])
+        -> response()
+        ->setStatusCode(200);
     }
 
     /**
@@ -111,19 +123,19 @@ class CassetteController extends Controller
     public function destroy(string $id)
     {
         // Cari data cassette berdasarkan ID
-        // $cassette = ....
+        $cassette = Cassette::find($id);
 
         if (!$cassette) {
             return response()->json([
-                // 'success' => false,
-                // 'message' => ....
+                'success' => false,
+                'message' => 'Cassette not found'
             ], 404);
         }
 
         // Hapus data cassette
-        // $cassette->....
+        $cassette->delete();
 
         // return message sukses
-        // return ....
+        return response()->json(['messege' => 'Cassette deleted successfully']); 
     }
 }
