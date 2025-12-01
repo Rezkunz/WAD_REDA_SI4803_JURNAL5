@@ -17,7 +17,16 @@ class DvdaudioController extends Controller
     {
         // ambil semua data dvdaudio
         // $dvdaudios = ....
+        return [
+            'id' => $this->id,
+            'title' =>$this->title,
+            'artist' =>$this->artist,
+            'year'=>$this->year,
+            'create_at'=>$this->creat_at,
+            'updated_at'=>$this->update_at,
 
+        ];
+            
         // return koleksi dvdaudio
         // return ....
     }
